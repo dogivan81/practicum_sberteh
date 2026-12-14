@@ -1,0 +1,19 @@
+services:
+  master:
+    build:
+      context: .
+      target: first
+    volumes:
+      - .:/ansible
+
+  nginx:
+    build:
+      context: .
+      target: second
+    ports:
+      - "80:80"
+
+  hw_sber:
+    build:
+      context: .
+      target: second

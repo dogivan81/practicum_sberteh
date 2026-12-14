@@ -1,0 +1,29 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hw-sber
+spec:
+  selector:
+    matchLabels:
+      app: hw-sber
+  template:
+    metadata:
+      labels:
+        app: hw-sber
+    spec:
+      containers:
+        - name: hw-sber
+          image: hw_sber:1.0
+          imagePullPolicy: Never
+
+---
+
+apiVersion: v1
+kind: Service
+metadata:
+  name: hw-sber
+spec:
+  selector:
+    app: hw-sber
+  ports:
+    - port: 8080

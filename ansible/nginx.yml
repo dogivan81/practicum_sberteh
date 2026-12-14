@@ -1,0 +1,13 @@
+- hosts: web
+  tasks:
+    - apt:
+        name: nginx
+        update_cache: yes
+
+    - copy:
+        src: nginx.conf
+        dest: /etc/nginx/sites-available/default
+
+    - service:
+        name: nginx
+        state: restarted
