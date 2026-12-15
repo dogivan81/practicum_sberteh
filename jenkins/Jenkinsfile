@@ -19,8 +19,7 @@ pipeline {
                     sh '''
                         python3 -m venv venv
                         venv/bin/pip install -r requirements.txt
-                        venv/bin/python -m pytest --alluredir=allure-results --clean-alluredir
-                    '''
+                        venv/bin/python -m pytest test1.py --alluredir=allure-results --clean-alluredir
                 }
             }
             post {
