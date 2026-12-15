@@ -1,4 +1,10 @@
 services:
+  deploy:
+    build:
+      context: ../ansible
+      target: second
+    ports:
+      - "127.0.0.1:8084:8080"
   jenkins:
     build: .
     ports:
