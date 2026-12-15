@@ -1,0 +1,57 @@
+pipeline {
+    agent any
+
+    stages {
+        stage('Build') {
+            steps {
+                dir('jenkins') {
+                    sh '''
+                        python3 -m zipapp src -o app.pyz
+                        tar -czf hw_sber.tar.gz app.pyz
+                    '''
+                }
+            }
+        }
+
+        stage('Test') {
+            steps {
+                dir('jenkins') {
+                    sh '''
+                        python3 -m venv venv
+                        venv/bin/pip install -r requirements.txt
+                        venv/bin/python -m pytest --alluredir=allure-results --clean-alluredir
+                    '''
+                }
+            }
+            post {
+                always {
+                    allure results: [[path: 'jenkins/allure-results']]
+                }
+            }
+        }
+
+        stage('SonarQube') {
+            environment {
+                SCANNER = tool 'sonar-scanner'
+            }
+            steps {
+                dir('jenkins') {
+                    withSonarQubeEnv('sonarqube') {
+                        sh '$SCANNER/bin/sonar-scanner -Dsonar.projectKey=hw_sber -Dsonar.sources=src'
+                    }
+                }
+            }
+        }
+
+        stage('Publish') {
+            environment {
+                NEXUS = credentials('nexus')
+            }
+            steps {
+                dir('jenkins') {
+                    sh 'curl -f -u "$NEXUS_USR:$NEXUS_PSW" --upload-file hw_sber.tar.gz http://nexus:8081/repository/hw_sber/hw_sber.tar.gz'
+                }
+            }
+        }
+    }
+}

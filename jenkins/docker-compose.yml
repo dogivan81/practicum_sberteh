@@ -1,0 +1,26 @@
+services:
+  jenkins:
+    build: .
+    ports:
+      - "127.0.0.1:8082:8080"
+    volumes:
+      - jenkins-data:/var/jenkins_home
+
+  nexus:
+    image: sonatype/nexus3:3.98.4
+    ports:
+      - "127.0.0.1:8083:8081"
+    volumes:
+      - nexus-data:/nexus-data
+
+  sonarqube:
+    image: sonarqube:community
+    ports:
+      - "127.0.0.1:9000:9000"
+    volumes:
+      - sonar-data:/opt/sonarqube/data
+
+volumes:
+  jenkins-data:
+  nexus-data:
+  sonar-data:
