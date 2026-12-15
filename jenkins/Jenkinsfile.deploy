@@ -1,0 +1,26 @@
+pipeline {
+    agent any
+
+    environment {
+        NEXUS = credentials('nexus')
+        DEPLOY_PASSWORD = credentials('deploy-password')
+        ANSIBLE_HOST_KEY_CHECKING = 'False'
+    }
+
+    stages {
+        stage('Download') {
+            steps {
+                sh 'cd jenkins && curl -f -u "$NEXUS" -o hw_sber.tar.gz http://nexus:8081/repository/hw_sber/hw_sber.tar.gz'
+            }
+        }
+
+        stage('Deploy') {
+            steps {
+                sh '''
+                    cd jenkins
+                    ansible-playbook -i inventory.ini deploy.yml -e 'ansible_password={{ lookup("env", "DEPLOY_PASSWORD") }}'
+                '''
+            }
+        }
+    }
+}

@@ -1,0 +1,26 @@
+- hosts: application
+  tasks:
+    - file:
+        path: /opt/hw_sber
+        state: directory
+
+    - unarchive:
+        src: hw_sber.tar.gz
+        dest: /opt/hw_sber
+
+    - shell: kill $(cat app.pid) 2>/dev/null || true
+      args:
+        chdir: /opt/hw_sber
+
+    - wait_for:
+        port: 8080
+        state: stopped
+
+    - shell: |
+        nohup python3 app.pyz > app.log 2>&1 < /dev/null &
+        echo $! > app.pid
+      args:
+        chdir: /opt/hw_sber
+
+    - wait_for:
+        port: 8080
